@@ -10,6 +10,17 @@
       "name": "internal.api-key",
       "type": "java.lang.String",
       "description": "Shared secret sent as the X-API-Key header on calls to the wallet service's /internal/** endpoints. Used only by the sync job. Must match the wallet service's INTERNAL_API_KEY."
+    },
+    {
+      "name": "platform.jwt.secret",
+      "type": "java.lang.String",
+      "description": "Base64 secret that verifies the Premisave sign-in token sent to GET /console/v1/session. Must match JWT_SECRET of the auth and wallet services."
+    },
+    {
+      "name": "platform.jwt.staff-roles",
+      "type": "java.lang.String",
+      "description": "Comma-separated Premisave roles allowed to open a Hakikisha lookup session from the app.",
+      "defaultValue": "ADMIN,FINANCE,OPERATIONS,SUPPORT"
     }
   ]
 }
