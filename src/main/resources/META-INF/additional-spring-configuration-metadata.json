@@ -21,6 +21,100 @@
       "type": "java.lang.String",
       "description": "Comma-separated Premisave roles allowed to open a Hakikisha lookup session from the app.",
       "defaultValue": "ADMIN,FINANCE,OPERATIONS,SUPPORT"
+    },
+    {
+      "name": "hakikisha.shortcode",
+      "type": "java.lang.String",
+      "description": "Organisation paybill shortcode. Requests carrying any other shortcode are rejected.",
+      "defaultValue": "600992"
+    },
+    {
+      "name": "hakikisha.auth.username",
+      "type": "java.lang.String",
+      "description": "See application.yml."
+    },
+    {
+      "name": "hakikisha.auth.password",
+      "type": "java.lang.String",
+      "description": "See application.yml."
+    },
+    {
+      "name": "hakikisha.auth.token-ttl-seconds",
+      "type": "java.lang.Integer",
+      "description": "Lifetime of an issued access token, in seconds (returned as expires_in).",
+      "defaultValue": 3599
+    },
+    {
+      "name": "hakikisha.cors.allowed-origins",
+      "type": "java.util.List<java.lang.String>",
+      "description": "See application.yml.",
+      "defaultValue": "*"
+    },
+    {
+      "name": "hakikisha.sync.enabled",
+      "type": "java.lang.Boolean",
+      "description": "See application.yml.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.interval-minutes",
+      "type": "java.lang.Integer",
+      "description": "How often the sync runs (measured from the END of the previous run), in minutes.",
+      "defaultValue": 5
+    },
+    {
+      "name": "hakikisha.sync.run-on-startup",
+      "type": "java.lang.Boolean",
+      "description": "Also run one sync as soon as the application has started.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.page-size",
+      "type": "java.lang.Integer",
+      "description": "Page size requested from wallet-service.",
+      "defaultValue": 100
+    },
+    {
+      "name": "hakikisha.sync.delete-stale",
+      "type": "java.lang.Boolean",
+      "description": "After a fully successful sync, remove accounts wallet-service no longer returns, so lookups never answer with stale names. Skipped if wallet returned zero accounts.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.connect-timeout-seconds",
+      "type": "java.lang.Integer",
+      "description": "Timeouts (seconds) for calls to wallet-service.",
+      "defaultValue": 10
+    },
+    {
+      "name": "hakikisha.sync.read-timeout-seconds",
+      "type": "java.lang.Integer",
+      "description": "See application.yml.",
+      "defaultValue": 30
+    },
+    {
+      "name": "hakikisha.sync.preserve-existing-on-null",
+      "type": "java.lang.Boolean",
+      "description": "When wallet-service sends null or blank for a field (fullName, phone numbers and so on) and we already hold a value, keep ours. Protects lookups from a wallet or auth service that is half started. Set to false if a null from wallet should clear the stored value.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.fallback.enabled",
+      "type": "java.lang.Boolean",
+      "description": "See application.yml.",
+      "defaultValue": true
+    },
+    {
+      "name": "hakikisha.sync.fallback.wait-seconds",
+      "type": "java.lang.Integer",
+      "description": "Longest a lookup waits for that sync before answering. The sync keeps running in the background and its data is used by the next lookup.",
+      "defaultValue": 3
+    },
+    {
+      "name": "hakikisha.sync.fallback.cooldown-seconds",
+      "type": "java.lang.Integer",
+      "description": "Minimum gap between fallback syncs, so unknown numbers cannot flood wallet-service.",
+      "defaultValue": 30
     }
   ]
 }
