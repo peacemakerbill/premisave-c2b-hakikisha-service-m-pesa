@@ -1,0 +1,1063 @@
+{
+  "info": {
+    "_postman_id": "f1ca9617-28f0-47ea-8a06-33c7c001d845",
+    "name": "Premisave C2B Hakikisha Service",
+    "description": "# Premisave C2B Hakikisha Service\n\nM-Pesa name lookup for staff.\n\n## Quick start\n\n1. Import this collection and **Premisave C2B Hakikisha Local**, then select that environment.\n2. The service answers on `{{base_url_c2b_hakikisha}}` (default `http://localhost:8090`).\n3. Fill in `email` and `password`, then run **00 Sign in > Sign in (email and password)**. The script saves `token`, and every request uses it.\n   The accounts live in the auth service, so `base_url` must point at it (default `http://localhost:8080`).\n   Admin and staff requests use `admin_token`, `finance_token`, `operations_token` or `support_token`. Run **Sign in by role** first.\n\nRequests added by `tool/postman_sync.py` list the controller access rule in their description.\nRun `python3 tool/postman_sync.py` (in the AI service repository) to add the requests of new endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Sign in",
+      "description": "The accounts live in the auth service. Sign in here once: the script saves the token every other request uses.",
+      "item": [
+        {
+          "name": "Sign in by role",
+          "item": [
+            {
+              "name": "Sign in as admin",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "pm.test('Signed in (200)', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "let body = {};",
+                      "try { body = pm.response.json(); } catch (e) { /* not JSON */ }",
+                      "const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+                      "",
+                      "pm.test('Access token is returned', function () {",
+                      "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                      "});",
+                      "pm.test('The account has the ADMIN role', function () {",
+                      "    pm.expect(body.role).to.eql('ADMIN');",
+                      "});",
+                      "",
+                      "if (body.token) { store.set('admin_token', body.token); }",
+                      "if (body.refreshToken) { store.set('admin_refresh_token', body.refreshToken); }",
+                      "if (body.role && body.role !== 'ADMIN') {",
+                      "    console.warn('admin_email belongs to a ' + body.role + ' account, not ADMIN.');",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{admin_email}}\",\n    \"password\": \"{{admin_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                },
+                "description": "Signs in as an administrator and saves `admin_token` and `admin_refresh_token`. The default `token` is not touched, so you can stay signed in as a normal user while the admin endpoints use `{{admin_token}}`.\n\n**Auth:** None (public endpoint)\n\n**Body**\n\n| Field | Description |\n|---|---|\n| email | `{{admin_email}}` |\n| password | `{{admin_password}}` |\n\n**Responses**\n\n| Status | Meaning |\n|---|---|\n| 200 | `token`, `role`, `refreshToken`, `expiresIn` (seconds); `deviceToken` for native apps |\n| 401 | `Invalid email or password.` The same message for a wrong password and an unknown email |\n| 403 | Correct password but the account is unverified or deactivated |\n| 429 | Temporarily locked after repeated failures. Lock time grows with repeated locks |\n\nSet the email and password of an account that already has this role in the environment first. The first administrator is created from `INITIAL_ADMIN_EMAILS` (invitation email, then **Accept admin invitation**) or listed in `AUTO_ADMIN_EMAILS`. The new-device alert may email that account the first time."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in as operations",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "pm.test('Signed in (200)', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "let body = {};",
+                      "try { body = pm.response.json(); } catch (e) { /* not JSON */ }",
+                      "const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+                      "",
+                      "pm.test('Access token is returned', function () {",
+                      "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                      "});",
+                      "pm.test('The account has the OPERATIONS role', function () {",
+                      "    pm.expect(body.role).to.eql('OPERATIONS');",
+                      "});",
+                      "",
+                      "if (body.token) { store.set('operations_token', body.token); }",
+                      "if (body.refreshToken) { store.set('operations_refresh_token', body.refreshToken); }",
+                      "if (body.role && body.role !== 'OPERATIONS') {",
+                      "    console.warn('operations_email belongs to a ' + body.role + ' account, not OPERATIONS.');",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{operations_email}}\",\n    \"password\": \"{{operations_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                },
+                "description": "Signs in as an operations staff member and saves `operations_token` and `operations_refresh_token`. The default `token` is not touched, so you can stay signed in as a normal user while the operations endpoints use `{{operations_token}}`.\n\n**Auth:** None (public endpoint)\n\n**Body**\n\n| Field | Description |\n|---|---|\n| email | `{{operations_email}}` |\n| password | `{{operations_password}}` |\n\n**Responses**\n\n| Status | Meaning |\n|---|---|\n| 200 | `token`, `role`, `refreshToken`, `expiresIn` (seconds); `deviceToken` for native apps |\n| 401 | `Invalid email or password.` The same message for a wrong password and an unknown email |\n| 403 | Correct password but the account is unverified or deactivated |\n| 429 | Temporarily locked after repeated failures. Lock time grows with repeated locks |\n\nSet the email and password of an account that already has this role in the environment first. Staff and home-owner roles are assigned by an admin with **Change user role**. The new-device alert may email that account the first time."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in as finance",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "pm.test('Signed in (200)', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "let body = {};",
+                      "try { body = pm.response.json(); } catch (e) { /* not JSON */ }",
+                      "const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+                      "",
+                      "pm.test('Access token is returned', function () {",
+                      "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                      "});",
+                      "pm.test('The account has the FINANCE role', function () {",
+                      "    pm.expect(body.role).to.eql('FINANCE');",
+                      "});",
+                      "",
+                      "if (body.token) { store.set('finance_token', body.token); }",
+                      "if (body.refreshToken) { store.set('finance_refresh_token', body.refreshToken); }",
+                      "if (body.role && body.role !== 'FINANCE') {",
+                      "    console.warn('finance_email belongs to a ' + body.role + ' account, not FINANCE.');",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{finance_email}}\",\n    \"password\": \"{{finance_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                },
+                "description": "Signs in as a finance staff member and saves `finance_token` and `finance_refresh_token`. The default `token` is not touched, so you can stay signed in as a normal user while the finance endpoints use `{{finance_token}}`.\n\n**Auth:** None (public endpoint)\n\n**Body**\n\n| Field | Description |\n|---|---|\n| email | `{{finance_email}}` |\n| password | `{{finance_password}}` |\n\n**Responses**\n\n| Status | Meaning |\n|---|---|\n| 200 | `token`, `role`, `refreshToken`, `expiresIn` (seconds); `deviceToken` for native apps |\n| 401 | `Invalid email or password.` The same message for a wrong password and an unknown email |\n| 403 | Correct password but the account is unverified or deactivated |\n| 429 | Temporarily locked after repeated failures. Lock time grows with repeated locks |\n\nSet the email and password of an account that already has this role in the environment first. Staff and home-owner roles are assigned by an admin with **Change user role**. The new-device alert may email that account the first time."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in as support",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "pm.test('Signed in (200)', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "let body = {};",
+                      "try { body = pm.response.json(); } catch (e) { /* not JSON */ }",
+                      "const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+                      "",
+                      "pm.test('Access token is returned', function () {",
+                      "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                      "});",
+                      "pm.test('The account has the SUPPORT role', function () {",
+                      "    pm.expect(body.role).to.eql('SUPPORT');",
+                      "});",
+                      "",
+                      "if (body.token) { store.set('support_token', body.token); }",
+                      "if (body.refreshToken) { store.set('support_refresh_token', body.refreshToken); }",
+                      "if (body.role && body.role !== 'SUPPORT') {",
+                      "    console.warn('support_email belongs to a ' + body.role + ' account, not SUPPORT.');",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{support_email}}\",\n    \"password\": \"{{support_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                },
+                "description": "Signs in as a support staff member and saves `support_token` and `support_refresh_token`. The default `token` is not touched, so you can stay signed in as a normal user while the support endpoints use `{{support_token}}`.\n\n**Auth:** None (public endpoint)\n\n**Body**\n\n| Field | Description |\n|---|---|\n| email | `{{support_email}}` |\n| password | `{{support_password}}` |\n\n**Responses**\n\n| Status | Meaning |\n|---|---|\n| 200 | `token`, `role`, `refreshToken`, `expiresIn` (seconds); `deviceToken` for native apps |\n| 401 | `Invalid email or password.` The same message for a wrong password and an unknown email |\n| 403 | Correct password but the account is unverified or deactivated |\n| 429 | Temporarily locked after repeated failures. Lock time grows with repeated locks |\n\nSet the email and password of an account that already has this role in the environment first. Staff and home-owner roles are assigned by an admin with **Change user role**. The new-device alert may email that account the first time."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in as home owner",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "pm.test('Signed in (200)', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "let body = {};",
+                      "try { body = pm.response.json(); } catch (e) { /* not JSON */ }",
+                      "const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+                      "",
+                      "pm.test('Access token is returned', function () {",
+                      "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                      "});",
+                      "pm.test('The account has the HOME_OWNER role', function () {",
+                      "    pm.expect(body.role).to.eql('HOME_OWNER');",
+                      "});",
+                      "",
+                      "if (body.token) { store.set('home_owner_token', body.token); }",
+                      "if (body.refreshToken) { store.set('home_owner_refresh_token', body.refreshToken); }",
+                      "if (body.role && body.role !== 'HOME_OWNER') {",
+                      "    console.warn('home_owner_email belongs to a ' + body.role + ' account, not HOME_OWNER.');",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{home_owner_email}}\",\n    \"password\": \"{{home_owner_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                },
+                "description": "Signs in as a home owner and saves `home_owner_token` and `home_owner_refresh_token`. The default `token` is not touched, so you can stay signed in as a normal user while the home owner endpoints use `{{home_owner_token}}`.\n\n**Auth:** None (public endpoint)\n\n**Body**\n\n| Field | Description |\n|---|---|\n| email | `{{home_owner_email}}` |\n| password | `{{home_owner_password}}` |\n\n**Responses**\n\n| Status | Meaning |\n|---|---|\n| 200 | `token`, `role`, `refreshToken`, `expiresIn` (seconds); `deviceToken` for native apps |\n| 401 | `Invalid email or password.` The same message for a wrong password and an unknown email |\n| 403 | Correct password but the account is unverified or deactivated |\n| 429 | Temporarily locked after repeated failures. Lock time grows with repeated locks |\n\nSet the email and password of an account that already has this role in the environment first. Staff and home-owner roles are assigned by an admin with **Change user role**. The new-device alert may email that account the first time."
+              },
+              "response": []
+            },
+            {
+              "name": "Sign in as client",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {},
+                    "exec": [
+                      "pm.test('Signed in (200)', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "let body = {};",
+                      "try { body = pm.response.json(); } catch (e) { /* not JSON */ }",
+                      "const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+                      "",
+                      "pm.test('Access token is returned', function () {",
+                      "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                      "});",
+                      "pm.test('The account has the CLIENT role', function () {",
+                      "    pm.expect(body.role).to.eql('CLIENT');",
+                      "});",
+                      "",
+                      "if (body.token) { store.set('client_token', body.token); }",
+                      "if (body.refreshToken) { store.set('client_refresh_token', body.refreshToken); }",
+                      "if (body.role && body.role !== 'CLIENT') {",
+                      "    console.warn('client_email belongs to a ' + body.role + ' account, not CLIENT.');",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{client_email}}\",\n    \"password\": \"{{client_password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                },
+                "description": "Signs in as a client and saves `client_token` and `client_refresh_token`. The default `token` is not touched, so you can stay signed in as a normal user while the client endpoints use `{{client_token}}`.\n\n**Auth:** None (public endpoint)\n\n**Body**\n\n| Field | Description |\n|---|---|\n| email | `{{client_email}}` |\n| password | `{{client_password}}` |\n\n**Responses**\n\n| Status | Meaning |\n|---|---|\n| 200 | `token`, `role`, `refreshToken`, `expiresIn` (seconds); `deviceToken` for native apps |\n| 401 | `Invalid email or password.` The same message for a wrong password and an unknown email |\n| 403 | Correct password but the account is unverified or deactivated |\n| 429 | Temporarily locked after repeated failures. Lock time grows with repeated locks |\n\nSet the email and password of an account that already has this role in the environment first. Staff and home-owner roles are assigned by an admin with **Change user role**. The new-device alert may email that account the first time."
+              },
+              "response": []
+            }
+          ],
+          "description": "One sign-in per role. Each saves its own `<role>_token`, so admin, staff, home-owner and client requests can be tried side by side. Admin and staff folders in this collection already use `{{admin_token}}`."
+        },
+        {
+          "name": "Sign in (email and password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {},
+                "exec": [
+                  "pm.test('Signed in (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "let body = {};",
+                  "try { body = pm.response.json(); } catch (e) { /* not JSON */ }",
+                  "const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+                  "",
+                  "function decodeJwt(t) {",
+                  "    try {",
+                  "        let p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+                  "        while (p.length % 4) { p += '='; }",
+                  "        return JSON.parse(CryptoJS.enc.Base64.parse(p).toString(CryptoJS.enc.Utf8));",
+                  "    } catch (e) { return {}; }",
+                  "}",
+                  "",
+                  "pm.test('Access token is returned', function () {",
+                  "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Role is returned', function () {",
+                  "    pm.expect(body.role).to.be.a('string');",
+                  "});",
+                  "",
+                  "if (body.token) {",
+                  "    store.set('token', body.token);",
+                  "    const claims = decodeJwt(body.token);",
+                  "    if (claims.sid) { store.set('session_id', claims.sid); }",
+                  "    if (claims.userId) { store.set('my_user_id', claims.userId); }",
+                  "    if (body.role) { store.set('my_role', body.role); }",
+                  "}",
+                  "if (body.refreshToken) { store.set('refresh_token', body.refreshToken); }",
+                  "if (body.deviceToken) { store.set('device_token', body.deviceToken); }",
+                  "if (body.expiresIn) { console.log('Access token valid for ' + body.expiresIn + ' seconds.'); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/signin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "signin"
+              ]
+            },
+            "description": "Signs in and opens a server-side session. Saves `token`, `refresh_token`, `session_id` and `my_user_id` into the variables for the other requests.\n\n**Auth:** None (public endpoint)\n\n**Body**\n\n| Field | Description |\n|---|---|\n| email | Account email |\n| password | Account password |\n\n**Responses**\n\n| Status | Meaning |\n|---|---|\n| 200 | `token`, `role`, `refreshToken`, `expiresIn` (seconds); `deviceToken` for native apps |\n| 401 | `Invalid email or password.` The same message for a wrong password and an unknown email |\n| 403 | Correct password but the account is unverified or deactivated |\n| 429 | Temporarily locked after repeated failures. Lock time grows with repeated locks |\n\n**What happens behind the scenes**\n\n- A new or untrusted device triggers a sign-in alert email with a 'This wasn't me' link.\n- The device is remembered by an HttpOnly cookie (`ps_did`). Postman keeps it, so repeat sign-ins from Postman look like a known device. Delete the cookie in Postman's Cookies manager to test the new-device alert.\n- A configured admin address is promoted to ADMIN here if it has not been already."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"token\": \"<access jwt>\",\n  \"role\": \"CLIENT\",\n  \"refreshToken\": \"<refresh jwt>\",\n  \"expiresIn\": 1800\n}"
+            },
+            {
+              "name": "Wrong password or unknown email",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2030-01-01T10:00:00\",\n  \"status\": 401,\n  \"message\": \"Invalid email or password.\"\n}"
+            },
+            {
+              "name": "Locked after repeated failures",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/signin",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "signin"
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"timestamp\": \"2030-01-01T10:00:00\",\n  \"status\": 429,\n  \"message\": \"Too many sign-in attempts. Please try again in 15 minutes.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Get Access Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "(pm.environment.name ? pm.environment : pm.collectionVariables).set(\"hakikisha_access_token\", json.access_token);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{hakikisha_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{hakikisha_password}}",
+              "type": "string"
+            },
+            {
+              "key": "showPassword",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url_c2b_hakikisha}}/oauth2/v1/generate?grant_type=client_credentials",
+          "host": [
+            "{{base_url_c2b_hakikisha}}"
+          ],
+          "path": [
+            "oauth2",
+            "v1",
+            "generate"
+          ],
+          "query": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Name Lookup",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": " Bearer {{hakikisha_access_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": " application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requestId\": \"{{$guid}}\",\n  \"timestamp\": \"{{$timestamp}}\",\n  \"accountNumber\": \"{{hakikisha_account_number}}\",\n  \"shortcode\": \"{{hakikisha_shortcode}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url_c2b_hakikisha}}/api/v1/c2b/hakikisha/name-lookup",
+          "host": [
+            "{{base_url_c2b_hakikisha}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "c2b",
+            "hakikisha",
+            "name-lookup"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List Saved Accounts",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": " Bearer {{hakikisha_access_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": " application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url_c2b_hakikisha}}/internal/accounts?page=0&size=20",
+          "host": [
+            "{{base_url_c2b_hakikisha}}"
+          ],
+          "path": [
+            "internal",
+            "accounts"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "More endpoints",
+      "item": [
+        {
+          "name": "Console session",
+          "item": [
+            {
+              "name": "Get console session",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url_c2b_hakikisha}}/console/v1/session",
+                  "host": [
+                    "{{base_url_c2b_hakikisha}}"
+                  ],
+                  "path": [
+                    "console",
+                    "v1",
+                    "session"
+                  ]
+                },
+                "description": "`GET /console/v1/session`\n\nAdded by `tool/postman_sync.py` from the controller. Edit it freely: it is not changed again."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "// Keeps the access tokens fresh. When access tokens are short-lived (SECURITY_ACCESS_TOKEN_MINUTES),",
+          "// this renews each saved token (the default one and the admin / home_owner / operations / finance /",
+          "// support / client ones) with its refresh token shortly before it expires.",
+          "// Requests that do not use a token (no auth) and the sign-in calls themselves are skipped.",
+          "(function () {",
+          "    const auth = pm.request.auth;",
+          "    if (auth && auth.type === 'noauth') { return; }",
+          "    const path = pm.request.url.getPath();",
+          "    const skip = ['/auth/signin', '/auth/signup', '/auth/refresh', '/auth/google', '/auth/facebook', '/auth/github'];",
+          "    if (skip.some(p => path.indexOf(p) === 0)) { return; }",
+          "",
+          "    const base = pm.variables.get('base_url');",
+          "    if (!base) { return; }",
+          "    const store = (pm.environment.name ? pm.environment : pm.collectionVariables);",
+          "    const now = Math.floor(Date.now() / 1000);",
+          "",
+          "    function decodeJwt(t) {",
+          "        try {",
+          "            let p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+          "            while (p.length % 4) { p += '='; }",
+          "            return JSON.parse(CryptoJS.enc.Base64.parse(p).toString(CryptoJS.enc.Utf8));",
+          "        } catch (e) { return {}; }",
+          "    }",
+          "",
+          "    [\"\", \"admin_\", \"home_owner_\", \"operations_\", \"finance_\", \"support_\", \"client_\"].forEach(function (prefix) {",
+          "        const token = pm.variables.get(prefix + 'token');",
+          "        const refresh = pm.variables.get(prefix + 'refresh_token');",
+          "        if (!token || !refresh) { return; }",
+          "        const exp = decodeJwt(token).exp;",
+          "        if (!exp || exp - now > 60) { return; }",
+          "",
+          "        pm.sendRequest({",
+          "            url: base + '/auth/refresh',",
+          "            method: 'POST',",
+          "            header: { 'Content-Type': 'application/json' },",
+          "            body: { mode: 'raw', raw: JSON.stringify({ refreshToken: refresh }) }",
+          "        }, function (err, res) {",
+          "            if (err || res.code !== 200) {",
+          "                console.warn('Could not renew ' + prefix + 'token. Sign in again.');",
+          "                store.set(prefix + 'refresh_token', '');",
+          "                return;",
+          "            }",
+          "            const j = res.json();",
+          "            store.set(prefix + 'token', j.token);",
+          "            if (j.refreshToken) { store.set(prefix + 'refresh_token', j.refreshToken); }",
+          "            console.log('Renewed ' + prefix + 'token.');",
+          "        });",
+          "    });",
+          "})();"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "// Checks that apply to every request. Request-level scripts add their own checks.",
+          "pm.test('No server error (status below 500)', function () {",
+          "    pm.expect(pm.response.code).to.be.below(500);",
+          "});",
+          "",
+          "pm.test('Responds within 5 seconds', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});",
+          "",
+          "if (pm.response.code === 401) {",
+          "    console.warn('401 Unauthorized: the token is missing, expired or its session was ended. Run \"Sign in\" again.');",
+          "}",
+          "if (pm.response.code === 403) {",
+          "    console.warn('403 Forbidden: this account does not have the role this endpoint needs.');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "admin_email",
+      "value": "admin@example.com",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operations_email",
+      "value": "operations@example.com",
+      "type": "string"
+    },
+    {
+      "key": "operations_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operations_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "finance_email",
+      "value": "finance@example.com",
+      "type": "string"
+    },
+    {
+      "key": "finance_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "finance_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "support_email",
+      "value": "support@example.com",
+      "type": "string"
+    },
+    {
+      "key": "support_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "support_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "home_owner_email",
+      "value": "homeowner@example.com",
+      "type": "string"
+    },
+    {
+      "key": "home_owner_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "home_owner_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "client_email",
+      "value": "client@example.com",
+      "type": "string"
+    },
+    {
+      "key": "client_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "client_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "your-email@example.com",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hakikisha_username",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hakikisha_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "base_url_c2b_hakikisha",
+      "value": "http://localhost:8090",
+      "type": "string"
+    },
+    {
+      "key": "hakikisha_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hakikisha_account_number",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hakikisha_shortcode",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
