@@ -1,0 +1,32 @@
+{
+  "name": "premisave-c2b-service",
+  "description": "The M-Pesa C2B name lookup (Hakikisha) service, fed by wallet service accounts.",
+  "repository": "https://github.com/peacemakerbill/premisave-c2b-hakikisha-service-m-pesa",
+  "stack": "container",
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "env": {
+    "MONGODB_URI": {
+      "description": "MongoDB connection string, for example from MongoDB Atlas. Use a database of its own."
+    },
+    "WALLET_SERVICE_URL": {
+      "description": "Address of the wallet service."
+    },
+    "INTERNAL_API_KEY": {
+      "description": "The shared key for calls between services: the same value in every service that uses it."
+    },
+    "JWT_SECRET": {
+      "description": "The same value as the auth service, or its tokens are refused. openssl rand -base64 32"
+    },
+    "HAKIKISHA_USERNAME": {
+      "description": "Required."
+    },
+    "HAKIKISHA_PASSWORD": {
+      "description": "Required."
+    }
+  }
+}
