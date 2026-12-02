@@ -6,6 +6,8 @@ Requests for every endpoint of the C2B Hakikisha service, and the environment th
 |---|---|
 | `Premisave_C2B_Hakikisha_Service.postman_collection.json` | The requests of the C2B Hakikisha service |
 | `Premisave_C2B_Hakikisha_Local.postman_environment.json` | Its local environment |
+| `premisave-backend.postman_collection.json` | Every service in one collection, including the wallet commercial API |
+| `premisave-local.postman_environment.json` | The environment of that collection |
 
 ## Use
 
