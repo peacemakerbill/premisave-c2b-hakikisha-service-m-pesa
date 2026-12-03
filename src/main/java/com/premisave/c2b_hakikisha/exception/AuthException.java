@@ -3,8 +3,9 @@ package com.premisave.c2b_hakikisha.exception;
 import org.springframework.http.HttpStatus;
 
 /** Authentication problems; rendered as {"errorCode","errorMessage"}. */
-@SuppressWarnings("serial")
 public class AuthException extends RuntimeException {
+
+    private static final long serialVersionUID = 1L;
 
     private final HttpStatus status;
 
